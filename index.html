@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harry Potter Database</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: linear-gradient(45deg, #d4af37, #f4e4b8);
+            color: #1a1a2e;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            /* box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5); */
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #c9302c, #e74c3c);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #d4af37;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            font-size: 1.5rem;
+            padding: 2rem;
+            color: #d4af37;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #d4af37;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            /* box-shadow: 0 12px 40px rgba(212, 175, 55, 0.2);
+            border-color: #d4af37; */
+        }
+
+        .card-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 1rem;
+            display: block;
+            border: 3px solid #d4af37;
+        }
+
+        .card-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #d4af37;
+        }
+
+        .card-detail {
+            margin: 0.5rem 0;
+            padding: 0.3rem 0;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .card-detail:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #f4e4b8;
+            display: inline-block;
+            width: 80px;
+        }
+
+        .detail-value {
+            color: #fff;
+        }
+
+        /* House Colors */
+        .gryffindor { border-left: 4px solid #740001; }
+        .slytherin { border-left: 4px solid #1a472a; }
+        .hufflepuff { border-left: 4px solid #ecb939; }
+        .ravenclaw { border-left: 4px solid #222f5b; }
+
+        /* Spell Cards */
+        .spell-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #d4af37;
+            transition: all 0.3s ease;
+        }
+
+        .spell-card:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .spell-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #d4af37;
+            margin-bottom: 0.5rem;
+        }
+
+        .spell-description {
+            color: #f0f0f0;
+            line-height: 1.6;
+        }
+
+        /* Error Message */
+        .error {
+            text-align: center;
+            color: #e74c3c;
+            font-size: 1.2rem;
+            padding: 2rem;
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        /* Registration Form */
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            color: #d4af37;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #d4af37, #f4e4b8);
+            color: #1a1a2e;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Success Message */
+        .success {
+            background: rgba(46, 204, 113, 0.1);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        /* Registered Students Table */
+        .table-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            margin-top: 2rem;
+            overflow-x: auto;
+        }
+
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .students-table th,
+        .students-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .students-table th {
+            background: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .students-table tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .house-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .house-gryffindor {
+            background: #740001;
+            color: #ffcc00;
+        }
+
+        .house-slytherin {
+            background: #1a472a;
+            color: #c0c0c0;
+        }
+
+        .house-hufflepuff {
+            background: #ecb939;
+            color: #000;
+        }
+
+        .house-ravenclaw {
+            background: #222f5b;
+            color: #946b2d;
+        }
+
+        .table-title {
+            color: #d4af37;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .clear-btn {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .nav-btn {
+                width: 200px;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-container {
+                padding: 1rem;
+            }
+
+            .students-table {
+                font-size: 0.9rem;
+            }
+
+            .students-table th,
+            .students-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">⚡ Hogwarts Database</div>
+            <nav class="nav">
+                <button class="nav-btn active" onclick="showPage('students')">Students</button>
+                <button class="nav-btn" onclick="showPage('staff')">Staff</button>
+                <button class="nav-btn" onclick="showPage('spells')">Spells</button>
+                <button class="nav-btn" onclick="showPage('register')">Register Student</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Students Page -->
+        <div id="students-page" class="page active">
+            <h1 class="page-title">✨ Hogwarts Students</h1>
+            <div id="students-loading" class="loading">
+                <div class="spinner"></div>
+                Loading students...
+            </div>
+            <div id="students-content" class="cards-grid"></div>
+        </div>
+
+        <!-- Staff Page -->
+        <div id="staff-page" class="page">
+            <h1 class="page-title">🎓 Hogwarts Staff</h1>
+            <div id="staff-loading" class="loading">
+                <div class="spinner"></div>
+                Loading staff members...
+            </div>
+            <div id="staff-content" class="cards-grid"></div>
+        </div>
+
+        <!-- Spells Page -->
+        <div id="spells-page" class="page">
+            <h1 class="page-title">📜 Magical Spells</h1>
+            <div id="spells-loading" class="loading">
+                <div class="spinner"></div>
+                Loading spells...
+            </div>
+            <div id="spells-content"></div>
+        </div>
+
+        <!-- Student Registration Page -->
+        <div id="register-page" class="page">
+            <h1 class="page-title">🎒 Student Registration</h1>
+            <div class="form-container">
+                <div id="registration-message"></div>
+                <form id="student-form" onsubmit="registerStudent(event)">
+                    <div class="form-group">
+                        <label for="student-name" class="form-label">Student Name:</label>
+                        <input type="text" id="student-name" class="form-input" 
+                               placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-year" class="form-label">Year:</label>
+                        <select id="student-year" class="form-input" required>
+                            <option value="">Select your year</option>
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                           
+                        </select>
+                    </div>
+                    <button type="submit" class="submit-btn" id="submit-btn">
+                        🎩 Sort into House
+                    </button>
+                </form>
+            </div>
+
+            <!-- Registered Students Table -->
+            <div class="table-container" id="students-table-container" style="display: none;">
+                <div class="table-title">📋 Registered Students</div>
+                <button class="clear-btn" onclick="clearStudents()">Clear All Students</button>
+                <table class="students-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <!-- <th>Age</th> -->
+                            <th>Year</th>
+                            <th>House</th>
+                            <th>Registration Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Global variables to store data
+        let studentsData = [];
+        let staffData = [];
+        let spellsData = [];
+        let registeredStudents = [];
+        let currentPage = 'students';
+
+        // Hogwarts Houses
+        const HOUSES = ['Gryffindor', 'Slytherin', 'Hufflepuff', 'Ravenclaw'];
+
+        // API URLs
+        const API_URLS = {
+            students: 'https://hp-api.onrender.com/api/characters/students',
+            staff: 'https://hp-api.onrender.com/api/characters/staff',
+            spells: 'https://hp-api.onrender.com/api/spells'
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStudents();
+            loadRegisteredStudents();
+        });
+
+        // Page navigation
+        function showPage(pageName) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+
+            // Show selected page
+            document.getElementById(pageName + '-page').classList.add('active');
+
+            // Update nav buttons
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            currentPage = pageName;
+
+            // Load data if not already loaded
+            if (pageName === 'students' && studentsData.length === 0) {
+                loadStudents();
+            } else if (pageName === 'staff' && staffData.length === 0) {
+                loadStaff();
+            } else if (pageName === 'spells' && spellsData.length === 0) {
+                loadSpells();
+            } else if (pageName === 'register') {
+                displayRegisteredStudents();
+            }
+        }
+
+        // Fetch data from API
+        async function fetchData(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Fetch error:', error);
+                throw error;
+            }
+        }
+
+        // Load students data
+        async function loadStudents() {
+            const loadingEl = document.getElementById('students-loading');
+            const contentEl = document.getElementById('students-content');
+            
+            loadingEl.style.display = 'block';
+            contentEl.innerHTML = '';
+
+            try {
+                studentsData = await fetchData(API_URLS.students);
+                displayStudents(studentsData);
+            } catch (error) {
+                contentEl.innerHTML = '<div class="error">Failed to load students data. Please try again later.</div>';
+            } finally {
+                loadingEl.style.display = 'none';
+            }
+        }
+
+        // Load staff data
+        async function loadStaff() {
+            const loadingEl = document.getElementById('staff-loading');
+            const contentEl = document.getElementById('staff-content');
+            
+            loadingEl.style.display = 'block';
+            contentEl.innerHTML = '';
+
+            try {
+                staffData = await fetchData(API_URLS.staff);
+                displayStaff(staffData);
+            } catch (error) {
+                contentEl.innerHTML = '<div class="error">Failed to load staff data. Please try again later.</div>';
+            } finally {
+                loadingEl.style.display = 'none';
+            }
+        }
+
+        // Load spells data
+        async function loadSpells() {
+            const loadingEl = document.getElementById('spells-loading');
+            const contentEl = document.getElementById('spells-content');
+            
+            loadingEl.style.display = 'block';
+            contentEl.innerHTML = '';
+
+            try {
+                spellsData = await fetchData(API_URLS.spells);
+                displaySpells(spellsData);
+            } catch (error) {
+                contentEl.innerHTML = '<div class="error">Failed to load spells data. Please try again later.</div>';
+            } finally {
+                loadingEl.style.display = 'none';
+            }
+        }
+
+        // Display students
+        function displayStudents(students) {
+            const contentEl = document.getElementById('students-content');
+            
+            if (students.length === 0) {
+                contentEl.innerHTML = '<div class="error">No students data available.</div>';
+                return;
+            }
+
+            const studentsHTML = students.map(student => {
+                const houseClass = student.house ? student.house.toLowerCase() : '';
+                const imageSrc = student.image || 'https://via.placeholder.com/100x100?text=No+Image';
+                const wandInfo = student.wand ? 
+                    `${student.wand.wood || 'Unknown'} wood, ${student.wand.core || 'Unknown'} core` : 
+                    'No wand information';
+
+                return `
+                    <div class="card ${houseClass}">
+                        <img src="${imageSrc}" alt="${student.name}" class="card-image" 
+                             onerror="this.src='https://via.placeholder.com/100x100?text=No+Image'">
+                        <div class="card-name">${student.name || 'Unknown'}</div>
+                        <div class="card-detail">
+                            <span class="detail-label">House:</span>
+                            <span class="detail-value">${student.house || 'Unknown'}</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Wand:</span>
+                            <span class="detail-value">${wandInfo}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            contentEl.innerHTML = studentsHTML;
+        }
+
+        // Display staff
+        function displayStaff(staff) {
+            const contentEl = document.getElementById('staff-content');
+            
+            if (staff.length === 0) {
+                contentEl.innerHTML = '<div class="error">No staff data available.</div>';
+                return;
+            }
+
+            const staffHTML = staff.map(member => {
+                const houseClass = member.house ? member.house.toLowerCase() : '';
+                const imageSrc = member.image || 'https://via.placeholder.com/100x100?text=No+Image';
+                const wandInfo = member.wand ? 
+                    `${member.wand.wood || 'Unknown'} wood, ${member.wand.core || 'Unknown'} core` : 
+                    'No wand information';
+
+                return `
+                    <div class="card ${houseClass}">
+                        <img src="${imageSrc}" alt="${member.name}" class="card-image" 
+                             onerror="this.src='https://via.placeholder.com/100x100?text=No+Image'">
+                        <div class="card-name">${member.name || 'Unknown'}</div>
+                        <div class="card-detail">
+                            <span class="detail-label">House:</span>
+                            <span class="detail-value">${member.house || 'Unknown'}</span>
+                        </div>
+                        <div class="card-detail">
+                            <span class="detail-label">Wand:</span>
+                            <span class="detail-value">${wandInfo}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            contentEl.innerHTML = staffHTML;
+        }
+
+        // Display spells
+        function displaySpells(spells) {
+            const contentEl = document.getElementById('spells-content');
+            
+            if (spells.length === 0) {
+                contentEl.innerHTML = '<div class="error">No spells data available.</div>';
+                return;
+            }
+
+            const spellsHTML = spells.map(spell => `
+                <div class="spell-card">
+                    <div class="spell-name">${spell.name || 'Unknown Spell'}</div>
+                    <div class="spell-description">${spell.description || 'No description available.'}</div>
+                </div>
+            `).join('');
+
+            contentEl.innerHTML = spellsHTML;
+        }
+
+        // Student Registration Functions
+        function registerStudent(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('student-name').value.trim();
+            // const age = parseInt(document.getElementById('student-age').value);
+            const year = document.getElementById('student-year').value;
+            const messageEl = document.getElementById('registration-message');
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (!name  || !year) {
+                showMessage('Please fill in all fields.', 'error');
+                return;
+            }
+
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = '🎩 Sorting...';
+
+            // Simulate sorting ceremony delay
+            setTimeout(() => {
+                const house = getRandomHouse();
+                const student = {
+                    id: Date.now(),
+                    name: name,
+                    // age: age,
+                    year: year,
+                    house: house,
+                    registrationDate: new Date().toLocaleDateString()
+                };
+
+                // Add to registered students
+                registeredStudents.push(student);
+                saveRegisteredStudents();
+
+                // Show success message
+                showMessage(`🎉 Congratulations ${name}! The Sorting Hat has placed you in ${house}!`, 'success');
+
+                // Reset form
+                document.getElementById('student-form').reset();
+                
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🎩 Sort into House';
+
+                // Update display
+                displayRegisteredStudents();
+
+            }, 2000);
+        }
+
+        function getRandomHouse() {
+            return HOUSES[Math.floor(Math.random() * HOUSES.length)];
+        }
+
+        function showMessage(message, type) {
+            const messageEl = document.getElementById('registration-message');
+            messageEl.className = type;
+            messageEl.textContent = message;
+            messageEl.style.display = 'block';
+
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function displayRegisteredStudents() {
+            const tableContainer = document.getElementById('students-table-container');
+            const tableBody = document.getElementById('students-table-body');
+
+            if (registeredStudents.length === 0) {
+                tableContainer.style.display = 'none';
+                return;
+            }
+
+            tableContainer.style.display = 'block';
+
+            const studentsHTML = registeredStudents.map((student, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${student.name}</td>
+                    <td>${student.year}</td>
+                  
+                    <td><span class="house-badge house-${student.house.toLowerCase()}">${student.house}</span></td>
+                    <td>${student.registrationDate}</td>
+                </tr>
+            `).join('');
+
+            tableBody.innerHTML = studentsHTML;
+        }
+
+        function getOrdinalSuffix(num) {
+            const j = num % 10,
+                  k = num % 100;
+            if (j == 1 && k != 11) {
+                return "st";
+            }
+            if (j == 2 && k != 12) {
+                return "nd";
+            }
+            if (j == 3 && k != 13) {
+                return "rd";
+            }
+            return "th";
+        }
+
+        function clearStudents() {
+            if (confirm('Are you sure you want to clear all registered students? This action cannot be undone.')) {
+                registeredStudents = [];
+                saveRegisteredStudents();
+                displayRegisteredStudents();
+                showMessage('All registered students have been cleared.', 'success');
+            }
+        }
+
+        // Storage Functions (using variables since localStorage not available)
+        function saveRegisteredStudents() {
+            // In a real application, this would save to localStorage or a database
+            // For this demo, data persists only during the session
+        }
+
+        function loadRegisteredStudents() {
+            // In a real application, this would load from localStorage or a database
+            // For this demo, we start with an empty array
+            registeredStudents = [];
+        }
+    </script>
+</body>
+</html>
